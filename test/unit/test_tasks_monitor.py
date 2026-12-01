@@ -5,6 +5,7 @@ so the change-detection and schedule-triggering logic runs deterministically.
 """
 from __future__ import annotations
 
+import inspect
 import json
 import time
 from unittest.mock import MagicMock
@@ -14,6 +15,7 @@ import pytest
 from test.unit.utils.fake_redis import FakeRedis
 
 import spiderfoot.tasks.monitor as monitor
+from spiderfoot.tasks.scan import run_scan as real_run_scan
 
 
 class TestCheckSubdomainChanges:
@@ -76,9 +78,10 @@ class TestTriggerRecurringScans:
         result = monitor.trigger_recurring_scans()
         assert result["triggered"] == 1
         run_scan_mock.apply_async.assert_called_once()
-        # The due schedule's target was passed through.
+        # Kwargs must bind to run_scan's real signature (target_value, not scan_target).
         kwargs = run_scan_mock.apply_async.call_args.kwargs["kwargs"]
-        assert kwargs["scan_target"] == "due.com"
+        assert kwargs["target_value"] == "due.com"
+        inspect.signature(real_run_scan.run).bind(**kwargs)
 
     def test_invalid_schedule_skipped(self, monkeypatch):
         fake = FakeRedis()
