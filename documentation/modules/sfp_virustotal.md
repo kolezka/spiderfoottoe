@@ -13,7 +13,9 @@ Integrates with the VirusTotal API to check domains, IPs, and files for malware,
 - Can be run from the web UI or CLI:
 
 ```sh
-python sf.py -s example.com -t DOMAIN_NAME -m sfp_virustotal
+curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "example.com", "modules": ["sfp_virustotal"]}'
 ```
 
 ## Output Example
@@ -32,7 +34,7 @@ Categories: phishing, malware
 ## Tips
 
 - Use to quickly check if a domain, IP, or file is flagged as malicious.
-- Combine with sfp_shodan and sfp_breach for comprehensive threat context.
+- Combine with sfp_shodan and sfp_dehashed for comprehensive threat context.
 
 ---
 

@@ -12,6 +12,7 @@ import {
   XCircle, AlertTriangle, ChevronDown, ChevronRight,
   Code2, RefreshCw, Bot, Shield, ThumbsUp,
 } from 'lucide-react';
+import { sanitizeHTML } from '../../lib/sanitize';
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -189,7 +190,14 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   return (
     <label className="flex items-center gap-2 cursor-pointer select-none">
       <div
-        role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
+        role="switch" aria-checked={checked} aria-label={label} tabIndex={0}
+        onClick={() => onChange(!checked)}
+        onKeyDown={(e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            onChange(!checked);
+          }
+        }}
         className={`relative w-9 h-5 rounded-full transition-colors ${checked ? 'bg-spider-500' : 'bg-dark-700'} cursor-pointer`}
       >
         <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : 'translate-x-0'}`} />
@@ -758,14 +766,14 @@ function WorkspaceIaCTab({ workspace, workspaceId, targets, scans }: WorkspaceIa
       startOnLoad:   false,
       theme:         'dark',
       flowchart:     { curve: 'basis', useMaxWidth: true },
-      securityLevel: 'loose',
+      securityLevel: 'strict',
     });
 
     // mermaid v10+ returns a Promise<{ svg }>
     const diagramId = `ws-iac-${workspaceId.replace(/[^a-zA-Z0-9]/g, '')}`;
     (mermaid.render(diagramId, source) as Promise<{ svg: string }>)
       .then(({ svg }) => {
-        if (alive) { setSvgContent(svg); setLoading(false); }
+        if (alive) { setSvgContent(sanitizeHTML(svg)); setLoading(false); }
       })
       .catch((err: Error) => {
         if (alive) { setRenderErr(err.message); setLoading(false); }
@@ -778,7 +786,7 @@ function WorkspaceIaCTab({ workspace, workspaceId, targets, scans }: WorkspaceIa
     navigator.clipboard.writeText(source).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    });
+    }).catch(() => { /* clipboard unavailable */ });
   }, [source]);
 
   const handleDownloadSVG = useCallback(() => {

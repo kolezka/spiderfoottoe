@@ -17,10 +17,13 @@ services:
     - no-new-privileges:true
     read_only: true
     tmpfs:
-    - /tmp:size=512M
-    - /var/tmp:size=256M
+    - /tmp:size=512M,mode=1777
+    - /var/tmp:size=256M,mode=1777
     - /home/spiderfoot/cache:size=512M,mode=1777
     - /home/spiderfoot/logs:size=128M,mode=1777
+    - /home/spiderfoot/data:size=128M,mode=1777
+    - /home/spiderfoot/.spiderfoot:size=64M,mode=1777
+    - /home/spiderfoot/.local:size=32M,mode=1777
     # subfinder/amass and other recon tools each insist on creating
     # ~/.config/<tool>/ on first run. Without a writable mount they
     # emit "read-only file system" on stderr and the wrapping module

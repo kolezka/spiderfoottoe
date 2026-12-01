@@ -11,7 +11,9 @@ Performs WHOIS lookups for domains and IP addresses, extracting registration det
 - Enabled by default for domain and IP targets.
 - Can be run from the web UI or CLI:
   ```sh
-  python sf.py -s example.com -t DOMAIN_NAME -m sfp_whois
+  curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "example.com", "modules": ["sfp_whois"]}'
   ```
 
 ## Output Example
@@ -28,7 +30,7 @@ None (for most TLDs; some may require keys for advanced data)
 
 ## Tips
 - Use to identify domain owners, registration changes, and expiration risks.
-- Combine with sfp_dnsresolve and sfp_ssl for full context.
+- Combine with sfp_dnsresolve and sfp_sslcert for full context.
 
 ---
 

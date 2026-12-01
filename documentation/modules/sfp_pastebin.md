@@ -13,7 +13,9 @@ Searches Pastebin for leaks, credentials, and mentions related to the target dom
 - Can be run from the web UI or CLI:
 
 ```sh
-python sf.py -s example.com -t DOMAIN_NAME -m sfp_pastebin
+curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "example.com", "modules": ["sfp_pastebin"]}'
 ```
 
 ## Output Example
@@ -31,7 +33,7 @@ Paste URLs: https://pastebin.com/abc123, https://pastebin.com/xyz789
 ## Tips
 
 - Use to detect credential leaks and sensitive data exposure.
-- Combine with sfp_breach and sfp_email for comprehensive risk analysis.
+- Combine with sfp_dehashed and sfp_email for comprehensive risk analysis.
 
 ---
 

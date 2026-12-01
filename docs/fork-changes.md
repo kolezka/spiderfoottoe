@@ -6,7 +6,7 @@ deployment that actually boots, persists configuration, and runs scans
 end-to-end** — without the rough edges that surface the first time you bring
 up the full Compose stack.
 
-Development is independent. The [selective sync record](upstream-sync.md) identifies the upstream baseline and backports; this fork does not automatically merge upstream releases.
+The fork merges upstream releases and keeps these fixes on top. The [sync record](upstream-sync.md) names the last merged upstream revision and how conflicts were resolved.
 
 ## Summary
 

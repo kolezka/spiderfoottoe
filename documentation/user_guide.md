@@ -100,15 +100,17 @@ Configure global settings, module API keys, and monitor the 6 AI-powered analysi
 
 - **List modules:**
   ```sh
-  python sf.py -M
+  curl -X GET http://localhost:8001/api/v1/modules
   ```
 - **Help for a module:**
   ```sh
-  python sf.py -M sfp_dnsresolve
+  curl -X GET http://localhost:8001/api/v1/modules/sfp_dnsresolve
   ```
 - **Run scan:**
   ```sh
-  python sf.py -s example.com -t DOMAIN_NAME -m sfp_dnsresolve,sfp_ssl
+  curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "example.com", "modules": ["sfp_dnsresolve", "sfp_ssl"]}'
   ```
 - **Workspaces (CLI):**
   - Create, add targets, and run multi-target scans (see [Quick Start](quickstart.md)).
@@ -118,14 +120,14 @@ Configure global settings, module API keys, and monitor the 6 AI-powered analysi
 
 ## Module Categories & Usage Patterns
 
-SpiderFoot v6.0.0 includes 309 modules organized into the following categories:
+SpiderFoot v6.1.0 includes 309 modules organized into the following categories:
 
 ### Core Investigation Modules
 - **DNS/Network**: sfp_dnsresolve, sfp_whois, sfp_ssl, sfp_portscan_tcp, sfp_banner
-- **Threat Intelligence**: sfp_threatcrowd, sfp_virustotal, sfp_alienvault, sfp_malware
+- **Threat Intelligence**: sfp_threatcrowd, sfp_virustotal, sfp_alienvault, sfp_malwarepatrol
 - **Search Engines**: sfp_google, sfp_bing, sfp_duckduckgo, sfp_yandex
 - **Social Media**: sfp_twitter, sfp_github, sfp_linkedin, sfp_instagram, **sfp_tiktok_osint**
-- **Data Breach**: sfp_haveibeen, sfp_hunter, sfp_emailrep
+- **Data Breach**: sfp_haveibeenpwned, sfp_hunter, sfp_emailrep
 
 ### Additional Investigation Modules
 - **Blockchain Analytics**: sfp_blockchain_analytics (Bitcoin, Ethereum, Litecoin analysis)
@@ -135,22 +137,34 @@ SpiderFoot v6.0.0 includes 309 modules organized into the following categories:
 **Enhanced CLI Patterns:**
 ```bash
 # Domain reconnaissance with performance optimization
-python sf.py -s example.com -t DOMAIN_NAME -m sfp_dnsresolve,sfp_subdomain_enum,sfp_ssl,sfp_whois,sfp_threatcrowd,sfp_performance_optimizer
+curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "example.com", "modules": ["sfp_dnsresolve", "sfp_subdomain_enum", "sfp_ssl", "sfp_whois", "sfp_threatcrowd", "sfp_performance_optimizer"]}'
 
 # TikTok OSINT investigation
-python sf.py -s @username -t SOCIAL_MEDIA -m sfp_tiktok_osint,sfp_advanced_correlation
+curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "@username", "modules": ["sfp_tiktok_osint", "sfp_advanced_correlation"]}'
 
 # Cryptocurrency investigation
-python sf.py -s 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa -t BITCOIN_ADDRESS -m sfp_blockchain_analytics,sfp_advanced_correlation
+curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "modules": ["sfp_blockchain_analytics", "sfp_advanced_correlation"]}'
 
 # Network block analysis
-python sf.py -s 192.168.1.0/24 -t NETBLOCK -m sfp_portscan_tcp,sfp_banner,sfp_ssl
+curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "192.168.1.0/24", "modules": ["sfp_portscan_tcp", "sfp_banner", "sfp_ssl"]}'
 
 # Email investigation with enhanced correlation
-python sf.py -s user@example.com -t EMAILADDR -m sfp_hunter,sfp_haveibeen,sfp_emailrep,sfp_advanced_correlation
+curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "user@example.com", "modules": ["sfp_hunter", "sfp_haveibeenpwned", "sfp_emailrep", "sfp_advanced_correlation"]}'
 
 # Multi-target investigation with performance optimization
-python sf.py -s multiple_targets.txt -t FILE -m sfp_dnsresolve,sfp_ssl,sfp_blockchain_analytics,sfp_performance_optimizer
+curl -X POST http://localhost:8001/api/v1/scans \
+  -H "Content-Type: application/json" \
+  -d '{"target": "multiple_targets.txt", "modules": ["sfp_dnsresolve", "sfp_ssl", "sfp_blockchain_analytics", "sfp_performance_optimizer"]}'
 ```
 
 ---
@@ -159,13 +173,13 @@ python sf.py -s multiple_targets.txt -t FILE -m sfp_dnsresolve,sfp_ssl,sfp_block
 
 - **Workspace management, multi-target scanning, correlation, CTI reports, and automation:**
   - See [Quick Start](quickstart.md) and [Developer Guide](developer_guide.md) for scripting, batch operations, and CI/CD integration.
-  - Use `sfworkflow.py` for advanced workspace and scan management.
+  - Use the `spiderfoot-cli` workspace commands for advanced workspace and scan management.
 
 ---
 
 ## Result Interpretation
 
-SpiderFoot v6.0.0 provides enhanced result analysis and interpretation:
+SpiderFoot v6.1.0 provides enhanced result analysis and interpretation:
 
 ### Event Types
 - **Traditional Types**: IP_ADDRESS, DOMAIN_NAME, TCP_PORT_OPEN, SSL_CERTIFICATE_ISSUED, VULNERABILITY, MALICIOUS_DOMAIN, EMAILADDR, SOCIAL_MEDIA
@@ -212,14 +226,14 @@ SpiderFoot v6.0.0 provides enhanced result analysis and interpretation:
 - For common issues, see the [Troubleshooting Guide](troubleshooting.md).
 - For module-specific help, see the [Modules Guide](modules.md).
 - For configuration and API keys, see the [Configuration Guide](configuration.md).
-- Use `python sf.py --help` and `python sf.py -M` for command and module help.
+- Use `curl -X GET http://localhost:8001/api/docs` and `curl -X GET http://localhost:8001/api/v1/modules` for command and module help.
 - Community support: GitHub Issues, Discord, and Wiki.
 
 ---
 
 ## Automation & Integration
 
-- Use CLI and `sfworkflow.py` for scripting, batch scans, and automation
+- Use CLI and the `spiderfoot-cli` workspace commands for scripting, batch scans, and automation
 - Integrate with CI/CD (see examples in the old CLI guide)
 - Use environment variables for configuration and API keys
 
