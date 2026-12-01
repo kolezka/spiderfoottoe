@@ -835,9 +835,11 @@ class TestSpiderFootComprehensive(TestModuleBase):
         mock_session_obj = Mock()
         mock_session.return_value = mock_session_obj
 
-        # Reset thread-local so the mock is always called
+        # Reset thread-local so the mock is always called, and drop the mock
+        # afterwards: a leaked Mock session breaks later HTTP users on this thread.
         from spiderfoot.sflib import network as _net_mod
         _net_mod._session_local.session = None
+        self.addCleanup(setattr, _net_mod._session_local, "session", None)
 
         self.sf.socksProxy = None
         result = self.sf.getSession()
@@ -851,9 +853,11 @@ class TestSpiderFootComprehensive(TestModuleBase):
         mock_session_obj = Mock()
         mock_session.return_value = mock_session_obj
 
-        # Reset thread-local so the mock is always called
+        # Reset thread-local so the mock is always called, and drop the mock
+        # afterwards: a leaked Mock session breaks later HTTP users on this thread.
         from spiderfoot.sflib import network as _net_mod
         _net_mod._session_local.session = None
+        self.addCleanup(setattr, _net_mod._session_local, "session", None)
 
         test_proxy = 'socks5://127.0.0.1:9050'
         self.sf.socksProxy = test_proxy
