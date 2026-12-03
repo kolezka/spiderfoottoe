@@ -2,3 +2,5 @@ recursive-include modules *
 recursive-include correlations *
 recursive-include spiderfoot *
 include sfapi.py
+include VERSION
+include requirements.txt

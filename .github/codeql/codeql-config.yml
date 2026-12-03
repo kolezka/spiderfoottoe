@@ -5,10 +5,9 @@ name: "SpiderFoot CodeQL config"
 # package's runtime attack surface, and one dev script (scripts/find_bare_opens.py)
 # trips the CodeQL Python extractor's parser, producing an analysis error that
 # fails the code-scanning check even though the file is valid Python 3.
-paths:
-  - spiderfoot
-  - modules
-  - sfapi.py
+#
+# Only paths-ignore is used: a file entry under `paths` (sfapi.py) crashes the
+# Python extractor with NotADirectoryError, so root files stay in by default.
 paths-ignore:
   - scripts
   - test

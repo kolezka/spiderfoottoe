@@ -26,6 +26,8 @@ discover information about IPs, domains, emails, and more.
 %install
 rm -rf %{buildroot}
 %py3_install
+# setup.py's find_packages() also installs the test suite; do not ship it.
+rm -rf %{buildroot}%{python3_sitelib}/test
 mkdir -p %{buildroot}%{python3_sitelib}/modules
 cp -r modules/* %{buildroot}%{python3_sitelib}/modules/
 mkdir -p %{buildroot}%{python3_sitelib}/correlations
@@ -44,6 +46,7 @@ cp sfapi.py %{buildroot}%{python3_sitelib}/
 %{python3_sitelib}/correlations*
 # API entry point
 %{python3_sitelib}/sfapi.py
+%{_bindir}/spiderfoot-api
 
 
 %changelog
