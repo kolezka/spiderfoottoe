@@ -34,9 +34,12 @@ jobs:
 
       - name: Template check
         run: |
+          helm template spiderfoot helm/spiderfoot/ > /dev/null
           helm template spiderfoot helm/spiderfoot/ \
             --set postgresql.enabled=false \
+            --set postgresql.external.host=postgres.example \
             --set redis.enabled=false \
+            --set redis.external.host=redis.example \
             > /dev/null
 
   package:

@@ -45,7 +45,7 @@ cp sfapi.py %{buildroot}%{python3_sitelib}/
 %{python3_sitelib}/modules*
 %{python3_sitelib}/correlations*
 # API entry point
-%{python3_sitelib}/sfapi.py
+%pycached %{python3_sitelib}/sfapi.py
 %{_bindir}/spiderfoot-api
 
 
