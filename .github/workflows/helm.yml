@@ -24,14 +24,22 @@ jobs:
         with:
           version: v3.14.0
 
+      - name: Build chart dependencies
+        run: |
+          helm repo add bitnami https://charts.bitnami.com/bitnami
+          helm dependency build helm/spiderfoot/
+
       - name: Lint chart
         run: helm lint helm/spiderfoot/
 
       - name: Template check
         run: |
+          helm template spiderfoot helm/spiderfoot/ > /dev/null
           helm template spiderfoot helm/spiderfoot/ \
             --set postgresql.enabled=false \
+            --set postgresql.external.host=postgres.example \
             --set redis.enabled=false \
+            --set redis.external.host=redis.example \
             > /dev/null
 
   package:
@@ -46,6 +54,11 @@ jobs:
         uses: azure/setup-helm@v4
         with:
           version: v3.14.0
+
+      - name: Build chart dependencies
+        run: |
+          helm repo add bitnami https://charts.bitnami.com/bitnami
+          helm dependency build helm/spiderfoot/
 
       - name: Log in to GHCR
         run: |
