@@ -192,10 +192,15 @@ jobs:
       - name: Build RPM package (Fedora/CentOS/RHEL, Python 3.9 only)
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.10'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y rpm python3-all python3-setuptools
-          cp packaging/spiderfoot.spec .
-          python3 setup.py bdist_rpm --spec-file spiderfoot.spec || echo "RPM build may require additional spec file customization."
+          docker run --rm -v "$PWD:/src" -w /src fedora:41 bash -euxc '
+            dnf -y install rpm-build python3-devel python3-setuptools
+            rpmbuild -bb packaging/spiderfoot.spec \
+              --define "_topdir /tmp/rpmbuild" \
+              --define "_sourcedir /src/dist" \
+              --define "version ${{ steps.get_version.outputs.version }}"
+            cp /tmp/rpmbuild/RPMS/noarch/*.rpm /src/dist/
+          '
+          sudo chown "$(id -u):$(id -g)" dist/*.rpm
       - name: Upload RPM package
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.10'
         uses: actions/upload-artifact@v4

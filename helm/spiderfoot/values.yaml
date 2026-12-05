@@ -140,6 +140,9 @@ postgresql:
     username: spiderfoot
     password: ""  # Set via --set or secrets
     existingSecret: ""
+  # Used when enabled: false (templates/_helpers.tpl spiderfoot.postgresql.host)
+  external:
+    host: ""
   primary:
     persistence:
       enabled: true
@@ -152,6 +155,9 @@ redis:
   auth:
     enabled: false
     password: ""
+  # Used when enabled: false (templates/_helpers.tpl spiderfoot.redis.host)
+  external:
+    host: ""
   master:
     persistence:
       enabled: true
